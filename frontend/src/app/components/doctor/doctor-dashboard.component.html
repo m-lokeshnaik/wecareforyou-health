@@ -1,0 +1,193 @@
+<app-navbar></app-navbar>
+
+<div class="container py-4">
+  <h2 class="mb-4">Doctor Dashboard</h2>
+
+  @if (message) {
+    <div class="alert alert-success">{{ message }}</div>
+  }
+  @if (errorMessage) {
+    <div class="alert alert-danger">{{ errorMessage }}</div>
+  }
+
+  <div class="card shadow-sm border-0 mb-4">
+    <div class="card-header bg-white">
+      <h5 class="mb-0">Upcoming Appointments</h5>
+    </div>
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead>
+          <tr>
+            <th>Patient</th>
+            <th>Contact</th>
+            <th>Symptoms</th>
+            <th>Visit</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of upcoming(); track item.id) {
+            <tr class="table-success">
+              <td>{{ item.patient_name }}</td>
+              <td>{{ item.patient_mobile || '—' }}</td>
+              <td>{{ item.symptoms || '—' }}</td>
+              <td>{{ visitNatureLabel(item.visit_nature) }}</td>
+              <td>{{ item.appointment_date | date: 'mediumDate' }} {{ item.appointment_time }}</td>
+              <td>
+                <span class="badge text-bg-{{ item.status === 'pending' ? 'warning' : 'success' }}">
+                  {{ item.status }}
+                </span>
+              </td>
+              <td class="d-flex flex-wrap gap-1">
+                @if (item.status === 'pending') {
+                  <button class="btn btn-sm btn-success" (click)="approve(item.id)">Accept</button>
+                  <button class="btn btn-sm btn-danger" (click)="reject(item.id)">Reject</button>
+                }
+                @if (item.status === 'confirmed') {
+                  <button class="btn btn-sm btn-primary" (click)="startConsultation(item)">
+                    Start Consultation
+                  </button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7" class="text-center text-muted py-4">No upcoming appointments.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  @if (selectedAppointment) {
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-header bg-white">
+        <h5 class="mb-0">Consultation — {{ selectedAppointment.patient_name }}</h5>
+      </div>
+      <div class="card-body">
+        <form [formGroup]="consultationForm" (ngSubmit)="submitConsultation()" class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Current Symptoms</label>
+            <textarea class="form-control" rows="2" formControlName="current_symptoms"></textarea>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Physical Examination</label>
+            <textarea class="form-control" rows="2" formControlName="physical_examination"></textarea>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Treatment Plan</label>
+            <textarea class="form-control" rows="2" formControlName="treatment_plan"></textarea>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Diagnosis</label>
+            <input class="form-control" formControlName="diagnosis" />
+          </div>
+          <div class="col-12">
+            <label class="form-label">Search Medicine Names</label>
+            <div class="input-group">
+              <input
+                class="form-control"
+                [(ngModel)]="medicineSearch"
+                [ngModelOptions]="{ standalone: true }"
+                placeholder="Search medicine list"
+              />
+              <button class="btn btn-outline-primary" type="button" (click)="searchMedicines()">
+                Search
+              </button>
+            </div>
+            <datalist id="medicine-list">
+              @for (name of filteredMedicineNames; track name) {
+                <option [value]="name"></option>
+              }
+            </datalist>
+          </div>
+          <div class="col-12" formArrayName="medicines">
+            @for (medicine of medicines.controls; track $index; let i = $index) {
+              <div class="row g-3 align-items-end mb-2" [formGroupName]="i">
+                <div class="col-md-4">
+                  <label class="form-label">Medicine</label>
+                  <input class="form-control" list="medicine-list" formControlName="medicine_name" />
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label">Dosage</label>
+                  <input class="form-control" formControlName="dosage" placeholder="0-0-1" />
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label">Timing</label>
+                  <select class="form-select" formControlName="timing">
+                    <option value="AF">AF (After Food)</option>
+                    <option value="BF">BF (Before Food)</option>
+                  </select>
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                  <button class="btn btn-outline-success" type="button" (click)="addMedicine()">+</button>
+                  <button
+                    class="btn btn-outline-danger"
+                    type="button"
+                    (click)="removeMedicine(i)"
+                    [disabled]="medicines.length === 1"
+                  >
+                    Remove
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Recommended Medical Test</label>
+            <input class="form-control" formControlName="test_name" placeholder="ECG, Blood Test..." />
+          </div>
+          <div class="col-12">
+            <button class="btn btn-primary me-2" type="submit">Save Consultation</button>
+            <button class="btn btn-secondary" type="button" (click)="selectedAppointment = null">
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <div class="card shadow-sm border-0">
+    <div class="card-header bg-white">
+      <h5 class="mb-0">Completed Appointments</h5>
+    </div>
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead>
+          <tr>
+            <th>Patient</th>
+            <th>Date</th>
+            <th>Diagnosis</th>
+            <th>Prescription</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of completed(); track item.id) {
+            <tr>
+              <td>{{ item.patient_name }}</td>
+              <td>{{ item.appointment_date | date: 'mediumDate' }}</td>
+              <td>{{ item.consultation?.diagnosis || item.diagnosis || '—' }}</td>
+              <td>
+                @if (item.consultation?.prescriptions?.length) {
+                  @for (rx of item.consultation!.prescriptions!; track rx.medicine_name) {
+                    <div>{{ rx.medicine_name }} ({{ rx.dosage }})</div>
+                  }
+                } @else {
+                  —
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4" class="text-center text-muted py-4">No completed appointments yet.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

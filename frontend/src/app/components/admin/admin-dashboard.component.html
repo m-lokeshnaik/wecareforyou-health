@@ -1,0 +1,256 @@
+<app-navbar></app-navbar>
+
+<div class="container py-4">
+  <h2 class="mb-4">Admin Dashboard</h2>
+
+  @if (message) {
+    <div class="alert alert-success">{{ message }}</div>
+  }
+  @if (errorMessage) {
+    <div class="alert alert-danger">{{ errorMessage }}</div>
+  }
+
+  @if (stats) {
+    <div class="row g-3 mb-4">
+      <div class="col-md-2">
+        <div class="stat-card card border-0 shadow-sm text-center p-3">
+          <div class="display-6">{{ stats.users }}</div>
+          <small class="text-muted">Users</small>
+        </div>
+      </div>
+      <div class="col-md-2">
+        <div class="stat-card card border-0 shadow-sm text-center p-3">
+          <div class="display-6">{{ stats.patients }}</div>
+          <small class="text-muted">Patients</small>
+        </div>
+      </div>
+      <div class="col-md-2">
+        <div class="stat-card card border-0 shadow-sm text-center p-3">
+          <div class="display-6">{{ stats.doctors }}</div>
+          <small class="text-muted">Doctors</small>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="stat-card card border-0 shadow-sm text-center p-3">
+          <div class="display-6">{{ stats.appointments }}</div>
+          <small class="text-muted">Appointments</small>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="stat-card card border-0 shadow-sm text-center p-3">
+          <div class="display-6">{{ stats.pending_appointments }}</div>
+          <small class="text-muted">Pending</small>
+        </div>
+      </div>
+    </div>
+  }
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-header bg-white">
+          <h5 class="mb-0">{{ editingDoctorId ? 'Edit Doctor' : 'Add Doctor' }}</h5>
+        </div>
+        <div class="card-body">
+          <form [formGroup]="doctorForm" (ngSubmit)="saveDoctor()" class="row g-3">
+            <div class="col-12">
+              <input class="form-control" placeholder="Email" formControlName="email" />
+            </div>
+            <div class="col-12">
+              <input
+                class="form-control"
+                type="password"
+                placeholder="Password (required for new doctor)"
+                formControlName="password"
+              />
+            </div>
+            <div class="col-md-6">
+              <input class="form-control" placeholder="Name" formControlName="full_name" />
+            </div>
+            <div class="col-md-6">
+              <input class="form-control" placeholder="Specialty" formControlName="specialty" />
+            </div>
+            <div class="col-md-4">
+              <input
+                type="number"
+                class="form-control"
+                placeholder="Experience"
+                formControlName="experience_years"
+              />
+            </div>
+            <div class="col-md-4">
+              <input class="form-control" placeholder="Qualification" formControlName="qualification" />
+            </div>
+            <div class="col-md-4">
+              <input class="form-control" placeholder="Designation" formControlName="designation" />
+            </div>
+            <div class="col-12">
+              <button class="btn btn-primary" type="submit">
+                {{ editingDoctorId ? 'Update Doctor' : 'Add Doctor' }}
+              </button>
+              @if (editingDoctorId) {
+                <button
+                  class="btn btn-secondary ms-2"
+                  type="button"
+                  (click)="editingDoctorId = null; doctorForm.reset({ experience_years: 0 })"
+                >
+                  Cancel
+                </button>
+              }
+            </div>
+          </form>
+
+          <div class="table-responsive mt-4">
+            <table class="table table-sm">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Specialty</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (doctor of doctors; track doctor.id) {
+                  <tr>
+                    <td>{{ doctor.full_name }}</td>
+                    <td>{{ doctor.specialty }}</td>
+                    <td>
+                      <button class="btn btn-sm btn-outline-primary me-1" (click)="editDoctor(doctor)">
+                        Edit
+                      </button>
+                      <button class="btn btn-sm btn-outline-danger" (click)="deleteDoctor(doctor.id)">
+                        Delete
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-header bg-white">
+          <h5 class="mb-0">{{ editingPatientId ? 'Edit Patient' : 'Add Patient' }}</h5>
+        </div>
+        <div class="card-body">
+          <form [formGroup]="patientForm" (ngSubmit)="savePatient()" class="row g-3">
+            <div class="col-12">
+              <input class="form-control" placeholder="Email" formControlName="email" />
+            </div>
+            <div class="col-12">
+              <input
+                class="form-control"
+                type="password"
+                placeholder="Password (required for new patient)"
+                formControlName="password"
+              />
+            </div>
+            <div class="col-md-6">
+              <input class="form-control" placeholder="Full Name" formControlName="full_name" />
+            </div>
+            <div class="col-md-6">
+              <input class="form-control" placeholder="Mobile" formControlName="mobile_number" />
+            </div>
+            <div class="col-md-6">
+              <select class="form-select" formControlName="gender">
+                <option value="">Gender</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <input type="date" class="form-control" formControlName="date_of_birth" />
+            </div>
+            <div class="col-12">
+              <button class="btn btn-primary" type="submit">
+                {{ editingPatientId ? 'Update Patient' : 'Add Patient' }}
+              </button>
+              @if (editingPatientId) {
+                <button
+                  class="btn btn-secondary ms-2"
+                  type="button"
+                  (click)="editingPatientId = null; patientForm.reset()"
+                >
+                  Cancel
+                </button>
+              }
+            </div>
+          </form>
+
+          <div class="table-responsive mt-4">
+            <table class="table table-sm">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Mobile</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (patient of patients; track patient.id) {
+                  <tr>
+                    <td>{{ patient.full_name }}</td>
+                    <td>{{ patient.mobile_number || '—' }}</td>
+                    <td>
+                      <button class="btn btn-sm btn-outline-primary me-1" (click)="editPatient(patient)">
+                        Edit
+                      </button>
+                      <button class="btn btn-sm btn-outline-danger" (click)="deletePatient(patient.id)">
+                        Delete
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm border-0 mt-4">
+    <div class="card-header bg-white">
+      <h5 class="mb-0">Appointment Management</h5>
+    </div>
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead>
+          <tr>
+            <th>Patient</th>
+            <th>Doctor</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of appointments; track item.id) {
+            <tr>
+              <td>{{ item.patient_name }}</td>
+              <td>{{ item.doctor_name }}</td>
+              <td>{{ item.appointment_date | date: 'mediumDate' }} {{ item.appointment_time }}</td>
+              <td>{{ item.status }}</td>
+              <td>
+                @if (item.status !== 'cancelled' && item.status !== 'completed') {
+                  <button class="btn btn-sm btn-outline-danger" (click)="cancelAppointment(item.id)">
+                    Cancel
+                  </button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="text-center text-muted py-4">No appointments found.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,250 @@
+<app-navbar></app-navbar>
+
+<div class="container py-4">
+  <h2 class="mb-4">Patient Dashboard</h2>
+
+  @if (message) {
+    <div class="alert alert-success">{{ message }}</div>
+  }
+  @if (errorMessage) {
+    <div class="alert alert-danger">{{ errorMessage }}</div>
+  }
+
+  <div class="card shadow-sm border-0 mb-4">
+    <div class="card-header bg-white">
+      <h5 class="mb-0">Book Appointment</h5>
+    </div>
+    <div class="card-body">
+      @if (!showBookingForm) {
+        <button class="btn btn-primary" type="button" (click)="openBookingForm()">
+          Book Appointment
+        </button>
+      } @else {
+      <div class="row g-2 mb-3">
+        <div class="col-md-6">
+          <input
+            class="form-control"
+            placeholder="Search by doctor name or specialization"
+            [(ngModel)]="searchDoctor"
+            [ngModelOptions]="{ standalone: true }"
+          />
+        </div>
+        <div class="col-md-2">
+          <button class="btn btn-outline-primary w-100" type="button" (click)="loadDoctors()">
+            Search Doctors
+          </button>
+        </div>
+      </div>
+
+      <form [formGroup]="bookForm" (ngSubmit)="bookAppointment()" class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Doctor</label>
+          <select class="form-select" formControlName="doctor_id">
+            <option value="" disabled>Select doctor</option>
+            @for (doctor of doctors; track doctor.id) {
+              <option [value]="doctor.id">
+                {{ doctor.full_name }} — {{ doctor.specialty }}
+              </option>
+            }
+          </select>
+          @if (!doctors.length) {
+            <div class="form-text text-muted">No available doctors match this search.</div>
+          }
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Full Name</label>
+          <input class="form-control" formControlName="full_name" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Date of Birth</label>
+          <input
+            type="date"
+            class="form-control"
+            formControlName="date_of_birth"
+            [min]="minDateOfBirth"
+            [max]="maxDateOfBirth"
+          />
+          @if (bookForm.controls.date_of_birth.hasError('dateRange')) {
+            <div class="text-danger small mt-1">Enter a valid date of birth.</div>
+          }
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Gender</label>
+          <select class="form-select" formControlName="gender">
+            <option value="">Select</option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Mobile Number</label>
+          <input class="form-control" formControlName="mobile_number" />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Symptoms / Health Concerns</label>
+          <textarea class="form-control" rows="2" formControlName="symptoms"></textarea>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Nature of Visit</label>
+          <select class="form-select" formControlName="visit_nature">
+            <option value="" disabled>Select nature of visit</option>
+            @for (option of visitNatures; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Preferred Date</label>
+          <input
+            type="date"
+            class="form-control"
+            formControlName="appointment_date"
+            [min]="minAppointmentDate"
+          />
+          @if (bookForm.controls.appointment_date.hasError('dateRange')) {
+            <div class="text-danger small mt-1">Enter a valid preferred date.</div>
+          }
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Preferred Time</label>
+          <select
+            class="form-select"
+            formControlName="appointment_time"
+            [disabled]="!availableTimes.length"
+          >
+            <option value="" disabled>
+              {{ availableTimes.length ? 'Select available time' : 'Select doctor and date first' }}
+            </option>
+            @for (slot of availableTimes; track slot) {
+              <option [value]="slot">{{ slot }}</option>
+            }
+          </select>
+          @if (
+            bookForm.controls.doctor_id.value &&
+            bookForm.controls.appointment_date.value &&
+            !availableTimes.length
+          ) {
+            <div class="form-text text-muted">No available slots for this doctor on this date.</div>
+          }
+        </div>
+        <div class="col-12">
+          <button class="btn btn-primary" type="submit" [disabled]="loading">Book Appointment</button>
+          <button class="btn btn-secondary ms-2" type="button" (click)="showBookingForm = false">
+            Close
+          </button>
+        </div>
+      </form>
+      }
+    </div>
+  </div>
+
+  <div class="card shadow-sm border-0 mb-4">
+    <div class="card-header bg-white">
+      <h5 class="mb-0">Upcoming Appointments</h5>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>Doctor</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Visit</th>
+            <th>Symptoms</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of upcoming; track item.id) {
+            <tr>
+              <td>{{ item.doctor_name }}</td>
+              <td>{{ item.appointment_date | date: 'mediumDate' }}</td>
+              <td>{{ item.appointment_time }}</td>
+              <td>{{ visitNatureLabel(item.visit_nature) }}</td>
+              <td>{{ item.symptoms || '—' }}</td>
+              <td>
+                <span class="badge text-bg-{{ statusBadge(item.status) }}">{{ item.status }}</span>
+              </td>
+              <td class="d-flex gap-2">
+                <button class="btn btn-sm btn-outline-primary" (click)="startReschedule(item)">
+                  Reschedule
+                </button>
+                <button class="btn btn-sm btn-outline-danger" (click)="cancelAppointment(item.id)">
+                  Cancel
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7" class="text-center text-muted py-4">No upcoming appointments.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  @if (rescheduleId) {
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-body">
+        <h5>Reschedule Appointment</h5>
+        <form [formGroup]="rescheduleForm" (ngSubmit)="submitReschedule()" class="row g-3">
+          <div class="col-md-4">
+            <input type="date" class="form-control" formControlName="appointment_date" />
+          </div>
+          <div class="col-md-4">
+            <input type="time" class="form-control" formControlName="appointment_time" />
+          </div>
+          <div class="col-md-4">
+            <button class="btn btn-success me-2" type="submit">Save</button>
+            <button class="btn btn-secondary" type="button" (click)="rescheduleId = null">
+              Close
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <div class="card shadow-sm border-0">
+    <div class="card-header bg-white">
+      <h5 class="mb-0">Completed Consultations</h5>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Doctor</th>
+            <th>Diagnosis</th>
+            <th>Prescription</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of completed; track item.id) {
+            <tr>
+              <td>{{ item.appointment_date | date: 'mediumDate' }}</td>
+              <td>{{ item.doctor_name }}</td>
+              <td>{{ item.diagnosis || '—' }}</td>
+              <td>
+                @if (item.prescriptions?.length) {
+                  @for (rx of item.prescriptions; track rx.medicine_name) {
+                    <div>{{ rx.medicine_name }} ({{ rx.dosage }} {{ rx.timing }})</div>
+                  }
+                } @else {
+                  —
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4" class="text-center text-muted py-4">No completed consultations yet.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

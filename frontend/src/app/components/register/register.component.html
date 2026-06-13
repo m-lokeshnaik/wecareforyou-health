@@ -1,0 +1,128 @@
+<div class="auth-page">
+  <div class="auth-card auth-card-wide card shadow-lg border-0">
+    <div class="card-body p-4 p-md-5">
+      <div class="text-center mb-4">
+        <h1 class="brand-title">WeCareForYou</h1>
+        <p class="text-muted mb-0">Create your account</p>
+      </div>
+
+      @if (errorMessage) {
+        <div class="alert alert-danger" role="alert">{{ errorMessage }}</div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" for="full_name">Full Name</label>
+            <input id="full_name" class="form-control" formControlName="full_name" />
+            @if (fieldErrors['full_name']) {
+              <div class="text-danger small mt-1">{{ fieldErrors['full_name'] }}</div>
+            }
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label" for="email">Email</label>
+            <input id="email" type="email" class="form-control" formControlName="email" />
+            @if (fieldErrors['email']) {
+              <div class="text-danger small mt-1">{{ fieldErrors['email'] }}</div>
+            }
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label" for="password">Password</label>
+            <input id="password" type="password" class="form-control" formControlName="password" />
+            <small class="text-muted">Minimum 8 characters with letters and numbers.</small>
+            @if (passwordStrength()) {
+              <div class="progress mt-2" style="height: 6px">
+                <div
+                  class="progress-bar"
+                  [class]="strengthClass()"
+                  [style.width]="strengthWidth()"
+                ></div>
+              </div>
+              <small class="text-muted">Strength: {{ passwordStrength() }}</small>
+            }
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label" for="confirm_password">Confirm Password</label>
+            <input
+              id="confirm_password"
+              type="password"
+              class="form-control"
+              formControlName="confirm_password"
+            />
+            @if (form.hasError('passwordMismatch') && form.controls.confirm_password.touched) {
+              <div class="text-danger small mt-1">Passwords do not match.</div>
+            }
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label" for="role">Register As</label>
+            <select id="role" class="form-select" formControlName="role">
+              <option value="patient">Patient</option>
+              <option value="doctor">Doctor</option>
+            </select>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label" for="mobile_number">Mobile Number</label>
+            <input id="mobile_number" class="form-control" formControlName="mobile_number" />
+          </div>
+
+          @if (!isDoctor) {
+            <div class="col-md-6">
+              <label class="form-label" for="gender">Gender</label>
+              <select id="gender" class="form-select" formControlName="gender">
+                <option value="">Select gender</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="other">Other</option>
+                <option value="prefer_not_to_say">Prefer not to say</option>
+              </select>
+            </div>
+          }
+
+          @if (isDoctor) {
+            <div class="col-md-6">
+              <label class="form-label" for="specialty">Specialty</label>
+              <input id="specialty" class="form-control" formControlName="specialty" />
+              @if (fieldErrors['specialty']) {
+                <div class="text-danger small mt-1">{{ fieldErrors['specialty'] }}</div>
+              }
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="experience_years">Experience (years)</label>
+              <input
+                id="experience_years"
+                type="number"
+                class="form-control"
+                formControlName="experience_years"
+              />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="qualification">Qualification</label>
+              <input id="qualification" class="form-control" formControlName="qualification" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="designation">Designation</label>
+              <input id="designation" class="form-control" formControlName="designation" />
+            </div>
+          }
+        </div>
+
+        <button class="btn btn-primary w-100 py-2 mt-4" type="submit" [disabled]="loading">
+          @if (loading) {
+            <span class="spinner-border spinner-border-sm me-2"></span>
+          }
+          Register
+        </button>
+      </form>
+
+      <p class="text-center mt-4 mb-0">
+        Already have an account?
+        <a routerLink="/login" class="fw-semibold">Sign in</a>
+      </p>
+    </div>
+  </div>
+</div>
