@@ -8,7 +8,7 @@ class Doctor(db.Model, TimestampMixin):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(
         db.Integer,
-        db.ForeignKey("users.id", ondelete="CASCADE"),
+        db.ForeignKey("app_users.id", ondelete="CASCADE"),
         unique=True,
         nullable=False,
     )

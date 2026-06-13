@@ -20,7 +20,7 @@ class TimestampMixin:
 
 
 class User(db.Model, TimestampMixin):
-    __tablename__ = "users"
+    __tablename__ = "app_users"
 
     id = db.Column(db.Integer, primary_key=True)
     email = db.Column(db.String(255), unique=True, nullable=False, index=True)

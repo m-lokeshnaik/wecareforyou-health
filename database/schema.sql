@@ -1,4 +1,4 @@
--- WeCareForYou Healthcare Application - MySQL Schema
+﻿-- WeCareForYou Healthcare Application - MySQL Schema
 -- Run: mysql -u root -p < schema.sql
 
 CREATE DATABASE IF NOT EXISTS wecareforyou
@@ -8,9 +8,9 @@ CREATE DATABASE IF NOT EXISTS wecareforyou
 USE wecareforyou;
 
 -- ---------------------------------------------------------------------------
--- users: central auth table for admin, doctor, and patient accounts
+-- app_users: central auth table for admin, doctor, and patient accounts
 -- ---------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS users (
+CREATE TABLE IF NOT EXISTS app_users (
   id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   email         VARCHAR(255) NOT NULL UNIQUE,
   password_hash VARCHAR(255) NOT NULL,
@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS patients (
   created_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT fk_patients_user
-    FOREIGN KEY (user_id) REFERENCES users(id)
+    FOREIGN KEY (user_id) REFERENCES app_users(id)
     ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
@@ -55,7 +55,7 @@ CREATE TABLE IF NOT EXISTS doctors (
   created_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT fk_doctors_user
-    FOREIGN KEY (user_id) REFERENCES users(id)
+    FOREIGN KEY (user_id) REFERENCES app_users(id)
     ON DELETE CASCADE,
   INDEX idx_doctors_specialty (specialty),
   INDEX idx_doctors_available (is_available)
