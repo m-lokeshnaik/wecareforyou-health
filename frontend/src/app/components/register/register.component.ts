@@ -71,6 +71,7 @@ export class RegisterComponent {
   submit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      window.alert('Please enter valid registration details.');
       return;
     }
 
@@ -106,6 +107,7 @@ export class RegisterComponent {
         this.loading = false;
         this.errorMessage = err.error?.message || 'Registration failed. Please try again.';
         this.fieldErrors = err.error?.errors || {};
+        window.alert(this.errorMessage);
       },
     });
   }

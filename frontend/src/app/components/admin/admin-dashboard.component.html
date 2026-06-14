@@ -1,6 +1,6 @@
 <app-navbar></app-navbar>
 
-<div class="container py-4">
+<div id="dashboard" class="container py-4">
   <h2 class="mb-4">Admin Dashboard</h2>
 
   @if (message) {
@@ -46,7 +46,7 @@
   }
 
   <div class="row g-4">
-    <div class="col-lg-6">
+    <div id="doctors" class="col-lg-6">
       <div class="card shadow-sm border-0 h-100">
         <div class="card-header bg-white">
           <h5 class="mb-0">{{ editingDoctorId ? 'Edit Doctor' : 'Add Doctor' }}</h5>
@@ -104,16 +104,24 @@
             <table class="table table-sm">
               <thead>
                 <tr>
+                  <th>Email</th>
                   <th>Name</th>
                   <th>Specialty</th>
+                  <th>Experience</th>
+                  <th>Qualification</th>
+                  <th>Designation</th>
                   <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
                 @for (doctor of doctors; track doctor.id) {
                   <tr>
+                    <td>{{ doctor.email || '-' }}</td>
                     <td>{{ doctor.full_name }}</td>
                     <td>{{ doctor.specialty }}</td>
+                    <td>{{ doctor.experience_years }} years</td>
+                    <td>{{ doctor.qualification || '-' }}</td>
+                    <td>{{ doctor.designation || '-' }}</td>
                     <td>
                       <button class="btn btn-sm btn-outline-primary me-1" (click)="editDoctor(doctor)">
                         Edit
@@ -123,6 +131,10 @@
                       </button>
                     </td>
                   </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="7" class="text-center text-muted py-3">No doctors found.</td>
+                  </tr>
                 }
               </tbody>
             </table>
@@ -131,7 +143,7 @@
       </div>
     </div>
 
-    <div class="col-lg-6">
+    <div id="patients" class="col-lg-6">
       <div class="card shadow-sm border-0 h-100">
         <div class="card-header bg-white">
           <h5 class="mb-0">{{ editingPatientId ? 'Edit Patient' : 'Add Patient' }}</h5>
@@ -186,16 +198,22 @@
             <table class="table table-sm">
               <thead>
                 <tr>
+                  <th>Email</th>
                   <th>Name</th>
                   <th>Mobile</th>
+                  <th>Gender</th>
+                  <th>Date of Birth</th>
                   <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
                 @for (patient of patients; track patient.id) {
                   <tr>
+                    <td>{{ patient.email || '-' }}</td>
                     <td>{{ patient.full_name }}</td>
-                    <td>{{ patient.mobile_number || '—' }}</td>
+                    <td>{{ patient.mobile_number || '-' }}</td>
+                    <td>{{ patient.gender || '-' }}</td>
+                    <td>{{ patient.date_of_birth ? (patient.date_of_birth | date: 'mediumDate') : '-' }}</td>
                     <td>
                       <button class="btn btn-sm btn-outline-primary me-1" (click)="editPatient(patient)">
                         Edit
@@ -204,6 +222,10 @@
                         Delete
                       </button>
                     </td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="6" class="text-center text-muted py-3">No patients found.</td>
                   </tr>
                 }
               </tbody>
@@ -214,7 +236,7 @@
     </div>
   </div>
 
-  <div class="card shadow-sm border-0 mt-4">
+  <div id="history" class="card shadow-sm border-0 mt-4">
     <div class="card-header bg-white">
       <h5 class="mb-0">Appointment Management</h5>
     </div>
@@ -225,6 +247,8 @@
             <th>Patient</th>
             <th>Doctor</th>
             <th>Date</th>
+            <th>Visit</th>
+            <th>Symptoms</th>
             <th>Status</th>
             <th>Actions</th>
           </tr>
@@ -235,6 +259,8 @@
               <td>{{ item.patient_name }}</td>
               <td>{{ item.doctor_name }}</td>
               <td>{{ item.appointment_date | date: 'mediumDate' }} {{ item.appointment_time }}</td>
+              <td>{{ item.visit_nature || '-' }}</td>
+              <td>{{ item.symptoms || '-' }}</td>
               <td>{{ item.status }}</td>
               <td>
                 @if (item.status !== 'cancelled' && item.status !== 'completed') {
@@ -246,7 +272,7 @@
             </tr>
           } @empty {
             <tr>
-              <td colspan="5" class="text-center text-muted py-4">No appointments found.</td>
+              <td colspan="7" class="text-center text-muted py-4">No appointments found.</td>
             </tr>
           }
         </tbody>

@@ -1,7 +1,28 @@
 <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
   <div class="container">
-    <a class="navbar-brand fw-bold" routerLink="/">WeCareForYou</a>
-    <div class="d-flex align-items-center gap-3 text-white">
+    <a class="navbar-brand fw-bold" [routerLink]="dashboardLink()">WeCareForYou</a>
+    @if (user) {
+      <div class="navbar-nav flex-row gap-3 ms-3">
+        <a class="nav-link text-white" [routerLink]="dashboardLink()" fragment="dashboard">Dashboard</a>
+        @if (user.role === 'patient') {
+          <a class="nav-link text-white" [routerLink]="dashboardLink()" fragment="book-appointment">Book Appointment</a>
+          <a class="nav-link text-white" [routerLink]="dashboardLink()" fragment="appointments">Appointments</a>
+          <a class="nav-link text-white" [routerLink]="dashboardLink()" fragment="history">History</a>
+          <a class="nav-link text-white" [routerLink]="dashboardLink()" fragment="profile">Profile</a>
+        }
+        @if (user.role === 'doctor') {
+          <a class="nav-link text-white" [routerLink]="dashboardLink()" fragment="appointments">Appointments</a>
+          <a class="nav-link text-white" [routerLink]="dashboardLink()" fragment="history">History</a>
+          <a class="nav-link text-white" [routerLink]="dashboardLink()" fragment="profile">Profile</a>
+        }
+        @if (user.role === 'admin') {
+          <a class="nav-link text-white" [routerLink]="dashboardLink()" fragment="doctors">Doctors</a>
+          <a class="nav-link text-white" [routerLink]="dashboardLink()" fragment="patients">Patients</a>
+          <a class="nav-link text-white" [routerLink]="dashboardLink()" fragment="history">History</a>
+        }
+      </div>
+    }
+    <div class="d-flex align-items-center gap-3 text-white ms-auto">
       @if (user) {
         <span class="small">{{ user.email }} · {{ user.role | titlecase }}</span>
         <button class="btn btn-outline-light btn-sm" type="button" (click)="logout()">

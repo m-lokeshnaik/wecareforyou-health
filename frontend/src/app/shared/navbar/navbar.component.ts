@@ -16,6 +16,12 @@ export class NavbarComponent {
 
   user: User | null = this.auth.getCurrentUser();
 
+  dashboardLink(): string {
+    if (this.user?.role === 'admin') return '/admin/dashboard';
+    if (this.user?.role === 'doctor') return '/doctor/dashboard';
+    return '/patient/dashboard';
+  }
+
   logout(): void {
     this.auth.logout().subscribe({
       error: () => this.auth.logoutLocal(),

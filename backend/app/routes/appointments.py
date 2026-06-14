@@ -1,3 +1,5 @@
+from datetime import datetime, timedelta
+
 from flask import Blueprint, jsonify, request
 
 from app.extensions import db
@@ -41,6 +43,14 @@ def _is_slot_booked(doctor_id, appointment_date, appointment_time, exclude_id=No
     if exclude_id:
         query = query.filter(Appointment.id != exclude_id)
     return query.first() is not None
+
+
+def _is_within_patient_change_lock(appointment):
+    scheduled_at = datetime.combine(
+        appointment.appointment_date,
+        appointment.appointment_time,
+    )
+    return scheduled_at - datetime.now() <= timedelta(hours=1)
 
 
 @appointments_bp.post("")
@@ -178,6 +188,12 @@ def reschedule_appointment(appointment_id):
     if user.role == "patient":
         if not user.patient_profile or appointment.patient_id != user.patient_profile.id:
             return jsonify({"message": "You can only reschedule your own appointments."}), 403
+        if _is_within_patient_change_lock(appointment):
+            return jsonify(
+                {
+                    "message": "Appointments cannot be changed within 1 hour of the scheduled time.",
+                }
+            ), 400
 
     if appointment.status not in {"pending", "confirmed"}:
         return jsonify({"message": "Only pending or confirmed appointments can be rescheduled."}), 400
@@ -301,6 +317,12 @@ def cancel_appointment(appointment_id):
     if user.role == "patient":
         if not user.patient_profile or appointment.patient_id != user.patient_profile.id:
             return jsonify({"message": "You can only cancel your own appointments."}), 403
+        if _is_within_patient_change_lock(appointment):
+            return jsonify(
+                {
+                    "message": "Appointments cannot be changed within 1 hour of the scheduled time.",
+                }
+            ), 400
 
     if appointment.status in {"completed", "cancelled", "rejected"}:
         return jsonify({"message": "This appointment cannot be cancelled."}), 400

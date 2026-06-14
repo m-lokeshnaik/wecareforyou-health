@@ -53,21 +53,26 @@ export class AdminDashboardComponent implements OnInit {
   loadAll(): void {
     this.adminService.getDashboard().subscribe({
       next: (res) => (this.stats = res.stats),
+      error: () => this.showError('Unable to load dashboard stats.'),
     });
     this.adminService.listDoctors().subscribe({
       next: (res) => (this.doctors = res.doctors),
+      error: () => this.showError('Unable to load doctors.'),
     });
     this.adminService.listPatients().subscribe({
       next: (res) => (this.patients = res.patients),
+      error: () => this.showError('Unable to load patients.'),
     });
     this.adminService.listAppointments().subscribe({
       next: (res) => (this.appointments = res.appointments),
+      error: () => this.showError('Unable to load appointment history.'),
     });
   }
 
   saveDoctor(): void {
     if (this.doctorForm.invalid) {
       this.doctorForm.markAllAsTouched();
+      window.alert('Please enter valid doctor details.');
       return;
     }
 
@@ -84,7 +89,7 @@ export class AdminDashboardComponent implements OnInit {
         this.loadAll();
       },
       error: (err: HttpErrorResponse) => {
-        this.errorMessage = err.error?.message || 'Unable to save doctor.';
+        this.showError(err.error?.message || 'Unable to save doctor.');
       },
     });
   }
@@ -110,7 +115,7 @@ export class AdminDashboardComponent implements OnInit {
         this.loadAll();
       },
       error: (err: HttpErrorResponse) => {
-        this.errorMessage = err.error?.message || 'Unable to delete doctor.';
+        this.showError(err.error?.message || 'Unable to delete doctor.');
       },
     });
   }
@@ -118,6 +123,7 @@ export class AdminDashboardComponent implements OnInit {
   savePatient(): void {
     if (this.patientForm.invalid) {
       this.patientForm.markAllAsTouched();
+      window.alert('Please enter valid patient details.');
       return;
     }
 
@@ -134,7 +140,7 @@ export class AdminDashboardComponent implements OnInit {
         this.loadAll();
       },
       error: (err: HttpErrorResponse) => {
-        this.errorMessage = err.error?.message || 'Unable to save patient.';
+        this.showError(err.error?.message || 'Unable to save patient.');
       },
     });
   }
@@ -159,7 +165,7 @@ export class AdminDashboardComponent implements OnInit {
         this.loadAll();
       },
       error: (err: HttpErrorResponse) => {
-        this.errorMessage = err.error?.message || 'Unable to delete patient.';
+        this.showError(err.error?.message || 'Unable to delete patient.');
       },
     });
   }
@@ -171,8 +177,13 @@ export class AdminDashboardComponent implements OnInit {
         this.loadAll();
       },
       error: (err: HttpErrorResponse) => {
-        this.errorMessage = err.error?.message || 'Unable to update appointment.';
+        this.showError(err.error?.message || 'Unable to update appointment.');
       },
     });
+  }
+
+  private showError(message: string): void {
+    this.errorMessage = message;
+    window.alert(message);
   }
 }

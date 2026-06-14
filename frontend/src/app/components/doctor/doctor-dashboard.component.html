@@ -1,6 +1,6 @@
 <app-navbar></app-navbar>
 
-<div class="container py-4">
+<div id="dashboard" class="container py-4">
   <h2 class="mb-4">Doctor Dashboard</h2>
 
   @if (message) {
@@ -10,7 +10,7 @@
     <div class="alert alert-danger">{{ errorMessage }}</div>
   }
 
-  <div class="card shadow-sm border-0 mb-4">
+  <div id="appointments" class="card shadow-sm border-0 mb-4">
     <div class="card-header bg-white">
       <h5 class="mb-0">Upcoming Appointments</h5>
     </div>
@@ -151,7 +151,7 @@
     </div>
   }
 
-  <div class="card shadow-sm border-0">
+  <div id="history" class="card shadow-sm border-0">
     <div class="card-header bg-white">
       <h5 class="mb-0">Completed Appointments</h5>
     </div>
@@ -188,6 +188,15 @@
           }
         </tbody>
       </table>
+    </div>
+  </div>
+
+  <div id="profile" class="card shadow-sm border-0 mt-4">
+    <div class="card-header bg-white">
+      <h5 class="mb-0">Profile</h5>
+    </div>
+    <div class="card-body text-muted">
+      Your doctor profile and availability are managed by the administrator.
     </div>
   </div>
 </div>

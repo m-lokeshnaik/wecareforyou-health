@@ -36,21 +36,30 @@ export class DoctorDashboardComponent implements OnInit {
     'Aspirin',
     'Atorvastatin',
     'Azithromycin',
+    'Cefixime',
     'Cetirizine',
     'Ciprofloxacin',
     'Clopidogrel',
     'Diclofenac',
     'Dolo 650',
     'Domperidone',
+    'Doxycycline',
+    'Ecosprin',
+    'Fexofenadine',
     'Ibuprofen',
+    'Losartan',
     'Levocetirizine',
     'Metformin',
     'Montelukast',
+    'Naproxen',
     'Omeprazole',
     'Pantoprazole',
     'Paracetamol',
+    'Prednisolone',
     'Ranitidine',
     'Salbutamol',
+    'Vitamin D3',
+    'Zincovit',
   ];
   filteredMedicineNames = this.medicineNames;
   medicineSearch = '';
@@ -75,7 +84,7 @@ export class DoctorDashboardComponent implements OnInit {
   loadAppointments(): void {
     this.appointmentService.getDoctorAppointments().subscribe({
       next: (res) => (this.appointments = res.appointments),
-      error: () => (this.errorMessage = 'Unable to load appointments.'),
+      error: () => this.showError('Unable to load appointments.'),
     });
   }
 
@@ -94,7 +103,7 @@ export class DoctorDashboardComponent implements OnInit {
         this.loadAppointments();
       },
       error: (err: HttpErrorResponse) => {
-        this.errorMessage = err.error?.message || 'Unable to approve.';
+        this.showError(err.error?.message || 'Unable to approve.');
       },
     });
   }
@@ -106,7 +115,7 @@ export class DoctorDashboardComponent implements OnInit {
         this.loadAppointments();
       },
       error: (err: HttpErrorResponse) => {
-        this.errorMessage = err.error?.message || 'Unable to reject.';
+        this.showError(err.error?.message || 'Unable to reject.');
       },
     });
   }
@@ -122,6 +131,7 @@ export class DoctorDashboardComponent implements OnInit {
   submitConsultation(): void {
     if (!this.selectedAppointment || this.consultationForm.invalid) {
       this.consultationForm.markAllAsTouched();
+      window.alert('Please enter valid consultation details.');
       return;
     }
 
@@ -156,7 +166,7 @@ export class DoctorDashboardComponent implements OnInit {
         this.loadAppointments();
       },
       error: (err: HttpErrorResponse) => {
-        this.errorMessage = err.error?.message || 'Unable to save consultation.';
+        this.showError(err.error?.message || 'Unable to save consultation.');
       },
     });
   }
@@ -193,5 +203,10 @@ export class DoctorDashboardComponent implements OnInit {
   private resetMedicines(): void {
     this.medicines.clear();
     this.addMedicine();
+  }
+
+  private showError(message: string): void {
+    this.errorMessage = message;
+    window.alert(message);
   }
 }

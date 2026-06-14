@@ -10,11 +10,11 @@
         <div class="alert alert-danger" role="alert">{{ errorMessage }}</div>
       }
 
-      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <form [formGroup]="form" (ngSubmit)="submit()" autocomplete="on" novalidate>
         <div class="row g-3">
           <div class="col-md-6">
             <label class="form-label" for="full_name">Full Name</label>
-            <input id="full_name" class="form-control" formControlName="full_name" />
+            <input id="full_name" class="form-control" formControlName="full_name" autocomplete="name" />
             @if (fieldErrors['full_name']) {
               <div class="text-danger small mt-1">{{ fieldErrors['full_name'] }}</div>
             }
@@ -22,7 +22,7 @@
 
           <div class="col-md-6">
             <label class="form-label" for="email">Email</label>
-            <input id="email" type="email" class="form-control" formControlName="email" />
+            <input id="email" type="email" class="form-control" formControlName="email" autocomplete="username" />
             @if (fieldErrors['email']) {
               <div class="text-danger small mt-1">{{ fieldErrors['email'] }}</div>
             }
@@ -30,7 +30,7 @@
 
           <div class="col-md-6">
             <label class="form-label" for="password">Password</label>
-            <input id="password" type="password" class="form-control" formControlName="password" />
+            <input id="password" type="password" class="form-control" formControlName="password" autocomplete="new-password" />
             <small class="text-muted">Minimum 8 characters with letters and numbers.</small>
             @if (passwordStrength()) {
               <div class="progress mt-2" style="height: 6px">
@@ -51,6 +51,7 @@
               type="password"
               class="form-control"
               formControlName="confirm_password"
+              autocomplete="new-password"
             />
             @if (form.hasError('passwordMismatch') && form.controls.confirm_password.touched) {
               <div class="text-danger small mt-1">Passwords do not match.</div>

@@ -26,6 +26,7 @@ export class LoginComponent {
   submit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      window.alert('Please enter a valid email and password.');
       return;
     }
 
@@ -41,6 +42,7 @@ export class LoginComponent {
       error: (err: HttpErrorResponse) => {
         this.loading = false;
         this.errorMessage = err.error?.message || 'Unable to sign in. Please try again.';
+        window.alert(this.errorMessage);
       },
     });
   }

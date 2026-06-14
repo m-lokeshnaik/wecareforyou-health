@@ -108,7 +108,7 @@ export class PatientDashboardComponent implements OnInit {
   loadDoctors(): void {
     this.doctorService.listDoctors(this.searchDoctor || undefined, true).subscribe({
       next: (res) => (this.doctors = res.doctors),
-      error: () => (this.errorMessage = 'Unable to load doctors.'),
+      error: () => this.showError('Unable to load doctors.'),
     });
   }
 
@@ -123,22 +123,25 @@ export class PatientDashboardComponent implements OnInit {
 
     this.doctorService.getAvailability(doctorId, date).subscribe({
       next: (res) => (this.availableTimes = res.slots),
-      error: () => (this.errorMessage = 'Unable to load doctor availability.'),
+      error: () => this.showError('Unable to load doctor availability.'),
     });
   }
 
   loadAppointments(): void {
     this.appointmentService.getUpcoming().subscribe({
       next: (res) => (this.upcoming = res.appointments),
+      error: () => this.showError('Unable to load upcoming appointments.'),
     });
     this.appointmentService.getCompletedConsultations().subscribe({
       next: (res) => (this.completed = res.consultations),
+      error: () => this.showError('Unable to load appointment history.'),
     });
   }
 
   bookAppointment(): void {
     if (this.bookForm.invalid) {
       this.bookForm.markAllAsTouched();
+      window.alert('Please enter valid appointment details.');
       return;
     }
 
@@ -157,12 +160,16 @@ export class PatientDashboardComponent implements OnInit {
       },
       error: (err: HttpErrorResponse) => {
         this.loading = false;
-        this.errorMessage = err.error?.message || 'Unable to book appointment.';
+        this.showError(err.error?.message || 'Unable to book appointment.');
       },
     });
   }
 
   startReschedule(appointment: Appointment): void {
+    if (this.isChangeLocked(appointment)) {
+      window.alert('Appointments cannot be changed within 1 hour of the scheduled time.');
+      return;
+    }
     this.rescheduleId = appointment.id;
     this.rescheduleForm.patchValue({
       appointment_date: appointment.appointment_date,
@@ -172,6 +179,7 @@ export class PatientDashboardComponent implements OnInit {
 
   submitReschedule(): void {
     if (!this.rescheduleId || this.rescheduleForm.invalid) {
+      window.alert('Please enter valid reschedule details.');
       return;
     }
 
@@ -184,7 +192,7 @@ export class PatientDashboardComponent implements OnInit {
           this.loadAppointments();
         },
         error: (err: HttpErrorResponse) => {
-          this.errorMessage = err.error?.message || 'Unable to reschedule.';
+          this.showError(err.error?.message || 'Unable to reschedule.');
         },
       });
   }
@@ -196,7 +204,7 @@ export class PatientDashboardComponent implements OnInit {
         this.loadAppointments();
       },
       error: (err: HttpErrorResponse) => {
-        this.errorMessage = err.error?.message || 'Unable to cancel appointment.';
+        this.showError(err.error?.message || 'Unable to cancel appointment.');
       },
     });
   }
@@ -220,5 +228,15 @@ export class PatientDashboardComponent implements OnInit {
     this.showBookingForm = true;
     this.message = '';
     this.errorMessage = '';
+  }
+
+  isChangeLocked(appointment: Appointment): boolean {
+    const scheduledAt = new Date(`${appointment.appointment_date}T${appointment.appointment_time}`);
+    return scheduledAt.getTime() - Date.now() <= 60 * 60 * 1000;
+  }
+
+  private showError(message: string): void {
+    this.errorMessage = message;
+    window.alert(message);
   }
 }

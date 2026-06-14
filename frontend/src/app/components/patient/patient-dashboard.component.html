@@ -1,6 +1,6 @@
 <app-navbar></app-navbar>
 
-<div class="container py-4">
+<div id="dashboard" class="container py-4">
   <h2 class="mb-4">Patient Dashboard</h2>
 
   @if (message) {
@@ -10,7 +10,7 @@
     <div class="alert alert-danger">{{ errorMessage }}</div>
   }
 
-  <div class="card shadow-sm border-0 mb-4">
+  <div id="book-appointment" class="card shadow-sm border-0 mb-4">
     <div class="card-header bg-white">
       <h5 class="mb-0">Book Appointment</h5>
     </div>
@@ -139,7 +139,7 @@
     </div>
   </div>
 
-  <div class="card shadow-sm border-0 mb-4">
+  <div id="appointments" class="card shadow-sm border-0 mb-4">
     <div class="card-header bg-white">
       <h5 class="mb-0">Upcoming Appointments</h5>
     </div>
@@ -168,10 +168,20 @@
                 <span class="badge text-bg-{{ statusBadge(item.status) }}">{{ item.status }}</span>
               </td>
               <td class="d-flex gap-2">
-                <button class="btn btn-sm btn-outline-primary" (click)="startReschedule(item)">
+                <button
+                  class="btn btn-sm btn-outline-primary"
+                  (click)="startReschedule(item)"
+                  [disabled]="isChangeLocked(item)"
+                  title="Appointments cannot be changed within 1 hour of the scheduled time."
+                >
                   Reschedule
                 </button>
-                <button class="btn btn-sm btn-outline-danger" (click)="cancelAppointment(item.id)">
+                <button
+                  class="btn btn-sm btn-outline-danger"
+                  (click)="cancelAppointment(item.id)"
+                  [disabled]="isChangeLocked(item)"
+                  title="Appointments cannot be changed within 1 hour of the scheduled time."
+                >
                   Cancel
                 </button>
               </td>
@@ -208,7 +218,7 @@
     </div>
   }
 
-  <div class="card shadow-sm border-0">
+  <div id="history" class="card shadow-sm border-0">
     <div class="card-header bg-white">
       <h5 class="mb-0">Completed Consultations</h5>
     </div>
@@ -245,6 +255,15 @@
           }
         </tbody>
       </table>
+    </div>
+  </div>
+
+  <div id="profile" class="card shadow-sm border-0 mt-4">
+    <div class="card-header bg-white">
+      <h5 class="mb-0">Profile</h5>
+    </div>
+    <div class="card-body text-muted">
+      Use the booking form to update your name, mobile number, gender, and date of birth.
     </div>
   </div>
 </div>
